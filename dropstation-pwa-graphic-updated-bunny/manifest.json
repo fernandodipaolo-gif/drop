@@ -1,0 +1,39 @@
+{
+  "name": "Drop Station",
+  "short_name": "DropStation",
+  "description": "Setup The Dance — Radio, DJ Set, Events & Community",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0505",
+  "theme_color": "#ff6a00",
+  "orientation": "portrait-primary",
+  "lang": "it",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-16x16.png", "sizes": "16x16", "type": "image/png" },
+    { "src": "icons/icon-32x32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "icons/icon-180x180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icons/icon-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Classifica DJ Set",
+      "short_name": "Classifica",
+      "url": "./index.html?tab=classifica",
+      "icons": [{ "src": "icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Submit DJ Set",
+      "short_name": "Submit",
+      "url": "./index.html?tab=submit",
+      "icons": [{ "src": "icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Prossimi Eventi",
+      "short_name": "Eventi",
+      "url": "./index.html?tab=eventi",
+      "icons": [{ "src": "icons/icon-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}

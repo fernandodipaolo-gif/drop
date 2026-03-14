@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ff6a00">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Drop Station">
+  <meta name="description" content="Drop Station — Setup The Dance. Radio, DJ Set, Events & Community.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta property="og:title" content="Drop Station">
+  <meta property="og:description" content="Setup The Dance — Radio DJ Set Events Community">
+  <meta property="og:image" content="icons/icon-512x512.png">
+  <title>Drop Station — Setup The Dance</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32x32.png">
+  <link rel="apple-touch-icon" href="icons/icon-180x180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --bg:#0a0505;--surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.07);
+      --border:rgba(255,255,255,0.08);--orange:#ff6a00;--pink:#d400ff;--red:#ff2244;
+      --text:#ffffff;--muted:rgba(255,255,255,0.5);
+      --font-display:'Bebas Neue',sans-serif;--font-body:'Inter',sans-serif;
+      --safe-top:env(safe-area-inset-top,0px);
+      --safe-bottom:env(safe-area-inset-bottom,0px);
+    }
+    html,body{height:100%;overflow:hidden;}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-body);-webkit-font-smoothing:antialiased;}
+    .app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:480px;margin:0 auto;position:relative;overflow:hidden;}
+
+    /* SPLASH SCREEN */
+    #splash{position:fixed;inset:0;background:#0a0505;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity 0.5s;}
+    #splash.hidden{opacity:0;pointer-events:none;}
+    .splash-logo{width:120px;height:120px;border-radius:20px;object-fit:cover;box-shadow:0 0 60px rgba(255,106,0,0.6),0 0 120px rgba(212,0,255,0.3);animation:splashPulse 1.5s ease-in-out infinite;}
+    @keyframes splashPulse{0%,100%{box-shadow:0 0 60px rgba(255,106,0,0.6),0 0 120px rgba(212,0,255,0.3)}50%{box-shadow:0 0 80px rgba(255,106,0,0.9),0 0 160px rgba(212,0,255,0.5)}}
+    .splash-name{font-family:var(--font-display);font-size:42px;letter-spacing:4px;background:linear-gradient(135deg,#fff,#ffb347,#e040fb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:16px;}
+    .splash-slogan{font-size:11px;letter-spacing:5px;color:var(--orange);font-weight:700;margin-top:6px;text-transform:uppercase;}
+    .splash-loader{margin-top:32px;width:40px;height:3px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;}
+    .splash-bar{height:100%;background:linear-gradient(90deg,var(--orange),var(--pink));border-radius:2px;animation:load 1.8s ease-in-out forwards;}
+    @keyframes load{from{width:0}to{width:100%}}
+
+    /* INSTALL BANNER */
+    #installBanner{display:none;background:linear-gradient(135deg,rgba(255,106,0,0.15),rgba(212,0,255,0.1));border-bottom:1px solid rgba(255,106,0,0.25);padding:10px 14px;align-items:center;gap:10px;}
+    #installBanner.show{display:flex;}
+    .install-icon{font-size:22px;}
+    .install-text{flex:1;font-size:12px;color:var(--text);}
+    .install-text strong{display:block;font-size:13px;margin-bottom:1px;}
+    .install-btn{background:linear-gradient(90deg,var(--orange),var(--pink));border:none;color:#fff;font-size:11px;font-weight:700;padding:7px 14px;border-radius:8px;cursor:pointer;white-space:nowrap;letter-spacing:0.5px;}
+    .install-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;}
+
+    /* HERO HEADER */
+    .hero-header{
+      position:relative;padding:calc(var(--safe-top) + 12px) 16px 12px;overflow:hidden;flex-shrink:0;
+      background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,106,0,0.25) 0%,rgba(212,0,255,0.15) 50%,transparent 80%);
+    }
+    .hero-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,106,0,0.4),rgba(212,0,255,0.4),transparent);}
+    .brand-row{display:flex;align-items:center;gap:12px;justify-content:center;}
+    .brand-logo{width:100px;height:100px;border-radius:16px;object-fit:cover;box-shadow:0 0 25px rgba(255,106,0,0.45),0 0 50px rgba(212,0,255,0.2);flex-shrink:0;}
+    .brand-text-col{text-align:left;}
+    .brand-name{font-family:var(--font-display);font-size:34px;letter-spacing:2px;background:linear-gradient(135deg,#fff 0%,#ffb347 50%,#e040fb 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+    .brand-slogan{font-size:9px;letter-spacing:4px;color:var(--orange);font-weight:700;margin-top:3px;text-transform:uppercase;}
+    .live-row{display:flex;align-items:center;gap:8px;margin-top:8px;}
+    .live-chip{display:flex;align-items:center;gap:5px;background:rgba(255,34,68,0.2);border:1px solid rgba(255,34,68,0.4);color:#ff5577;font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:2px;cursor:pointer;}
+    .live-dot{width:6px;height:6px;background:#ff4466;border-radius:50%;animation:pulse 1.1s infinite;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+    .on-air-name{font-size:12px;color:var(--orange);font-weight:600;}
+    .on-air-sub{font-size:10px;color:var(--muted);}
+
+    /* HAMBURGER BUTTON */
+    .hamburger-btn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:8px;position:absolute;right:12px;top:calc(var(--safe-top) + 14px);z-index:10;}
+    .hamburger-btn span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all 0.3s ease;}
+    .hamburger-btn.active span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+    .hamburger-btn.active span:nth-child(2){opacity:0;}
+    .hamburger-btn.active span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+
+    /* NAV TABS - collapsible */
+    .nav-tabs{display:flex;flex-wrap:wrap;background:rgba(0,0,0,0.92);border-bottom:1px solid var(--border);overflow:hidden;flex-shrink:0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-height:0;transition:max-height 0.35s ease;justify-content:center;gap:2px;}
+    .nav-tabs.open{max-height:200px;}
+    .nav-tabs::-webkit-scrollbar{display:none;}
+    .ntab{background:none;border:none;color:var(--muted);font-family:var(--font-body);font-size:12px;font-weight:500;padding:10px 14px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all 0.2s;flex-shrink:0;}
+    .ntab:hover{color:var(--text);}
+    .ntab.active{color:var(--orange);border-bottom-color:var(--orange);}
+
+    /* SCROLLABLE CONTENT */
+    .content{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px;padding-bottom:calc(var(--safe-bottom) + 80px);-webkit-overflow-scrolling:touch;}
+    .tab-panel{display:none;}
+    .tab-panel.active{display:block;}
+    .sec-label{font-family:var(--font-display);font-size:20px;letter-spacing:2px;color:var(--text);margin-bottom:12px;}
+    .sec-sub{font-size:12px;color:var(--muted);margin-bottom:14px;margin-top:-8px;}
+
+    /* FEATURED CARD */
+    .feat-card{border-radius:14px;overflow:hidden;position:relative;margin-bottom:16px;border:1px solid var(--border);cursor:pointer;background:linear-gradient(135deg,rgba(255,106,0,0.12),rgba(212,0,255,0.08));transition:transform 0.15s;}
+    .feat-card:active{transform:scale(0.98);}
+    .feat-img{width:100%;height:160px;background:linear-gradient(135deg,#1a0a00,#0d0015);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+    .feat-img-emoji{font-size:55px;opacity:0.7;}
+    .feat-img-glow{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,0,0.4),transparent);top:50%;left:50%;transform:translate(-50%,-50%);}
+    .feat-body{padding:14px;}
+    .feat-dj-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+    .feat-dj-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);}
+    .feat-dj-name{font-size:13px;font-weight:600;color:var(--orange);}
+    .feat-title{font-family:var(--font-display);font-size:22px;letter-spacing:1px;margin-bottom:4px;}
+    .feat-meta{font-size:11px;color:var(--muted);}
+    .feat-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+    .btn-primary{background:linear-gradient(90deg,var(--orange),var(--pink));border:none;color:#fff;font-family:var(--font-body);font-size:12px;font-weight:700;padding:9px 20px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .btn-ghost{background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--text);font-size:12px;font-weight:500;padding:9px 16px;border-radius:8px;cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:transparent;}
+    .btn-ghost:active,.btn-ghost.active{background:rgba(255,106,0,0.15);border-color:rgba(255,106,0,0.4);color:var(--orange);}
+
+    /* LIST CARD */
+    .list-card{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;transition:background 0.2s;-webkit-tap-highlight-color:transparent;}
+    .list-card:active{background:var(--surface2);} .list-card.playing{border-color:rgba(255,106,0,0.45);background:rgba(255,106,0,0.08);} .list-card .pref-btn{background:none;border:none;color:#fff;font-size:18px;} .list-card .pref-btn.active{color:var(--orange);} 
+    .list-art{width:50px;height:50px;border-radius:10px;background:linear-gradient(135deg,rgba(255,106,0,0.2),rgba(212,0,255,0.2));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+    .list-info{flex:1;min-width:0;}
+    .list-title{font-size:13px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .list-meta{font-size:11px;color:var(--muted);}
+    .list-right{text-align:right;flex-shrink:0;}
+    .list-stat{font-size:13px;font-weight:700;color:var(--orange);}
+    .list-stat-label{font-size:10px;color:var(--muted);}
+
+    /* RANK CARD */
+    .rank-card{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;margin-bottom:6px;cursor:pointer;transition:background 0.2s;border:1px solid transparent;-webkit-tap-highlight-color:transparent;}
+    .rank-card:active{background:var(--surface);}
+    .rank-card.top1{background:linear-gradient(90deg,rgba(255,200,0,0.1),transparent);border-color:rgba(255,200,0,0.2);}
+    .rank-card.top2{background:linear-gradient(90deg,rgba(180,180,180,0.08),transparent);border-color:rgba(180,180,180,0.15);}
+    .rank-card.top3{background:linear-gradient(90deg,rgba(180,100,30,0.1),transparent);border-color:rgba(180,100,30,0.2);}
+    .rank-num{font-family:var(--font-display);font-size:20px;width:26px;text-align:center;flex-shrink:0;}
+    .rn-gold{color:#ffd700;}.rn-silver{color:#c0c0c0;}.rn-bronze{color:#cd7f32;}.rn-normal{color:rgba(255,255,255,0.2);}
+    .rank-art{width:44px;height:44px;border-radius:10px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+    .rank-info{flex:1;min-width:0;}
+    .rank-dj{font-size:13px;font-weight:600;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .rank-mix{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .genre-pill{font-size:9px;font-weight:700;letter-spacing:1px;padding:2px 7px;border-radius:10px;background:rgba(212,0,255,0.15);color:rgba(212,0,255,0.9);border:1px solid rgba(212,0,255,0.2);display:inline-block;margin-top:3px;}
+    .rank-bar{height:2px;background:rgba(255,255,255,0.08);border-radius:1px;margin-top:4px;}
+    .rank-bar-fill{height:2px;border-radius:1px;background:linear-gradient(90deg,var(--orange),var(--pink));}
+    .vote-col{text-align:center;flex-shrink:0;min-width:52px;}
+    .vote-num{font-family:var(--font-display);font-size:16px;color:var(--orange);}
+    .vote-lbl{font-size:9px;color:var(--muted);letter-spacing:1px;}
+    .vote-btn-sm{background:none;border:1px solid var(--border);border-radius:16px;padding:4px 8px;font-size:10px;color:var(--muted);cursor:pointer;margin-top:3px;transition:all 0.2s;display:block;width:100%;-webkit-tap-highlight-color:transparent;}
+    .vote-btn-sm.voted{border-color:var(--orange);color:var(--orange);background:rgba(255,106,0,0.1);}
+
+    /* EVENTO */
+    .ev-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px;display:flex;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .ev-date-col{background:linear-gradient(180deg,rgba(255,106,0,0.3),rgba(212,0,255,0.2));width:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 4px;flex-shrink:0;}
+    .ev-month{font-size:10px;letter-spacing:2px;color:var(--orange);text-transform:uppercase;font-weight:600;}
+    .ev-day{font-family:var(--font-display);font-size:30px;line-height:1;color:#fff;}
+    .ev-body{flex:1;padding:12px;}
+    .ev-name{font-size:14px;font-weight:700;margin-bottom:3px;}
+    .ev-venue{font-size:11px;color:var(--muted);margin-bottom:8px;}
+    .ev-ticket{display:inline-block;background:var(--orange);color:#fff;font-size:10px;font-weight:700;padding:4px 12px;border-radius:6px;letter-spacing:1px;}
+
+    /* NEWS */
+    .news-row{display:flex;gap:10px;margin-bottom:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .news-row:active{background:var(--surface2);}
+    .news-img{width:78px;height:78px;background:linear-gradient(135deg,rgba(255,106,0,0.3),rgba(212,0,255,0.2));display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+    .news-body{flex:1;padding:10px 10px 10px 0;}
+    .news-tag{font-size:9px;letter-spacing:2px;color:var(--orange);font-weight:700;text-transform:uppercase;margin-bottom:3px;}
+    .news-title-text{font-size:12px;font-weight:600;line-height:1.4;margin-bottom:3px;}
+    .news-date{font-size:10px;color:var(--muted);}
+
+    /* SOCIAL */
+    .social-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+    .soc-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .soc-card:active{background:var(--surface2);}
+    .soc-icon{font-size:22px;}
+    .soc-name{font-size:12px;font-weight:600;}
+    .soc-count{font-size:12px;color:var(--orange);font-weight:700;}
+
+    /* SUBMIT */
+    .submit-section{background:linear-gradient(135deg,rgba(255,106,0,0.12),rgba(212,0,255,0.08));border:1px solid rgba(255,106,0,0.25);border-radius:14px;padding:18px;margin-bottom:16px;}
+    .submit-title{font-family:var(--font-display);font-size:22px;letter-spacing:1px;margin-bottom:4px;}
+    .submit-sub{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5;}
+    .field{width:100%;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:#fff;font-size:16px;font-family:var(--font-body);margin-bottom:10px;outline:none;transition:border-color 0.2s;-webkit-appearance:none;}
+    .field:focus{border-color:var(--orange);}
+    .field::placeholder{color:var(--muted);}
+    .btn-submit-red{width:100%;background:linear-gradient(90deg,#ff2244,#ff6a00);border:none;color:#fff;font-family:var(--font-body);font-size:13px;font-weight:700;padding:14px;border-radius:8px;cursor:pointer;letter-spacing:1px;margin-top:4px;-webkit-tap-highlight-color:transparent;}
+
+    /* PROFILO */
+    .profile-hero-card{background:linear-gradient(135deg,rgba(255,106,0,0.15),rgba(212,0,255,0.1));border:1px solid rgba(255,106,0,0.2);border-radius:14px;padding:18px;display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+    .profile-av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--pink));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:24px;color:#fff;flex-shrink:0;border:2px solid rgba(255,106,0,0.5);}
+    .profile-name-text{font-family:var(--font-display);font-size:22px;letter-spacing:1px;}
+    .profile-handle{font-size:11px;color:var(--muted);margin-bottom:6px;}
+    .badge-row{display:flex;gap:6px;}
+    .pbadge{font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 8px;border-radius:6px;}
+    .pb-fan{background:rgba(255,106,0,0.2);color:var(--orange);border:1px solid rgba(255,106,0,0.3);}
+    .pb-voter{background:rgba(212,0,255,0.15);color:#d400ff;border:1px solid rgba(212,0,255,0.25);}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+    .pstat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 6px;text-align:center;}
+    .pstat-n{font-family:var(--font-display);font-size:20px;color:var(--orange);}
+    .pstat-l{font-size:10px;color:var(--muted);margin-top:2px;}
+
+    /* MODAL */
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+    .modal-bg.open{display:flex;}
+    .modal-sheet{background:#111;border-radius:20px 20px 0 0;border-top:1px solid rgba(255,106,0,0.3);padding:24px 20px calc(var(--safe-bottom) + 24px);width:100%;max-width:480px;}
+    .modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px;}
+    .modal-title-text{font-family:var(--font-display);font-size:22px;letter-spacing:1px;text-align:center;background:linear-gradient(90deg,var(--orange),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px;}
+    .modal-sub{font-size:12px;color:var(--muted);text-align:center;margin-bottom:18px;}
+    .modal-tabs-row{display:flex;gap:0;background:rgba(255,255,255,0.05);border-radius:8px;padding:3px;margin-bottom:16px;}
+    .mtab{flex:1;background:none;border:none;color:var(--muted);font-size:12px;font-weight:600;padding:8px;border-radius:6px;cursor:pointer;transition:all 0.2s;}
+    .mtab.active{background:rgba(255,106,0,0.2);color:var(--orange);}
+    .soc-login-row{display:flex;gap:8px;margin-top:12px;}
+    .soc-login-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;cursor:pointer;font-size:12px;color:var(--text);font-weight:500;}
+
+    /* BOTTOM NAV */
+    .bottom-nav{position:sticky;bottom:0;background:rgba(10,5,5,0.97);border-top:1px solid var(--border);display:flex;padding:8px 0 calc(var(--safe-bottom) + 8px);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);flex-shrink:0;z-index:50;}
+    .bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;background:none;border:none;-webkit-tap-highlight-color:transparent;}
+    .bnav-icon{font-size:20px;line-height:1;}
+    .bnav-label{font-size:9px;color:var(--muted);font-weight:500;letter-spacing:0.3px;}
+    .bnav-item.active .bnav-label{color:var(--orange);}
+
+    /* PREF BTN */
+    .pref-btn{background:none;border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:11px;color:var(--muted);cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent;}
+    .pref-btn:active,.pref-btn.active{background:rgba(255,34,68,0.12);border-color:rgba(255,34,68,0.4);color:#ff5577;}
+
+    /* SCHEDULE */
+    .sched-day{margin-bottom:14px;}
+    .sched-day-label{font-family:var(--font-display);font-size:16px;letter-spacing:2px;color:var(--orange);margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+    .sched-slot{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.03);}
+    .sched-time{font-family:var(--font-display);font-size:14px;color:var(--muted);min-width:52px;text-align:center;}
+    .sched-show{flex:1;}
+    .sched-show-name{font-size:13px;font-weight:600;}
+    .sched-show-dj{font-size:11px;color:var(--muted);}
+    .sched-live-badge{font-size:9px;font-weight:700;background:rgba(255,34,68,0.2);color:#ff5577;padding:2px 8px;border-radius:10px;letter-spacing:1px;}
+
+    /* MEDIA */
+    .media-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+    .media-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform 0.15s;}
+    .media-card:active{transform:scale(0.97);}
+    .media-thumb{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,rgba(255,106,0,0.2),rgba(212,0,255,0.15));display:flex;align-items:center;justify-content:center;font-size:30px;position:relative;}
+    .media-play-icon{position:absolute;background:rgba(0,0,0,0.6);border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+    .media-info{padding:10px;}
+    .media-title{font-size:12px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .media-meta{font-size:10px;color:var(--muted);}
+    .media-full{grid-column:1/-1;}
+    .media-full .media-thumb{aspect-ratio:21/9;}
+
+    /* TOAST */
+    #toast{position:fixed;bottom:calc(var(--safe-bottom) + 90px);left:50%;transform:translateX(-50%) translateY(20px);background:rgba(20,20,20,0.95);border:1px solid rgba(255,106,0,0.3);color:#fff;font-size:13px;padding:10px 20px;border-radius:20px;z-index:300;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;}
+    #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+    /* OFFLINE BANNER */
+    #offlineBanner{display:none;background:rgba(255,34,68,0.15);border-bottom:1px solid rgba(255,34,68,0.3);padding:8px 14px;text-align:center;font-size:12px;color:#ff5577;}
+    #offlineBanner.show{display:block;}
+  </style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <img class="splash-logo" src="images/brand-logo.png" alt="Drop Station">
+  <div class="splash-name">Drop Station</div>
+  <div class="splash-slogan">Setup The Dance</div>
+  <div class="splash-loader"><div class="splash-bar"></div></div>
+</div>
+
+<!-- OFFLINE BANNER -->
+<div id="offlineBanner">📡 Sei offline — contenuti in cache disponibili</div>
+
+<!-- INSTALL BANNER -->
+<div id="installBanner">
+  <div class="install-icon">📲</div>
+  <div class="install-text">
+    <strong>Installa Drop Station</strong>
+    Aggiungi alla schermata Home per accesso rapido
+  </div>
+  <button class="install-btn" onclick="installApp()">Installa</button>
+  <button class="install-close" onclick="dismissInstall()">×</button>
+</div>
+
+<div class="app">
+
+  <!-- HERO HEADER -->
+  <div class="hero-header">
+    <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="brand-row">
+      <img class="brand-logo" src="images/brand-logo.png" alt="Drop Station">
+      <div class="brand-text-col">
+        <div class="brand-name">Drop Station</div>
+        <div class="brand-slogan">Setup The Dance</div>
+        <div class="live-row">
+          <div class="live-chip" onclick="togglePlay()"><div class="live-dot"></div>LIVE</div>
+          <div>
+            <div class="on-air-name" id="onAirName">Drop Station Radio</div>
+            <div class="on-air-sub">Streaming 24/7</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <button class="ntab active" onclick="switchTab('home',this)">Home</button>
+    <button class="ntab" onclick="switchTab('classifica',this)">Classifica</button>
+    <button class="ntab" onclick="switchTab('djset',this)">DJ Set</button>
+    <button class="ntab" onclick="switchTab('palinsesto',this)">Palinsesto</button>
+    <button class="ntab" onclick="switchTab('social',this)">Social</button>
+    <button class="ntab" onclick="switchTab('news',this)">News</button>
+    <button class="ntab" onclick="switchTab('media',this)">Media</button>
+    <button class="ntab" onclick="switchTab('eventi',this)">Eventi</button>
+    <button class="ntab" onclick="switchTab('submit',this)">Submit</button>
+    <button class="ntab" onclick="switchTab('profilo',this)">Profilo</button>
+  </div>
+
+  <!-- SCROLLABLE CONTENT -->
+  <div class="content">
+
+    <!-- HOME -->
+    <div id="tab-home" class="tab-panel active">
+      <div class="feat-card">
+        <div class="feat-img" style="height:auto;background:#000;"><iframe scrolling="0" frameborder="no" style="width:100%;height:190px;display:block;" src="https://share.xdevel.com/player/3285"></iframe></div>
+        <div class="feat-body">
+          <div class="feat-dj-row"><div class="feat-dj-dot"></div><div class="feat-dj-name">DJ Marco Verdi · ON AIR</div></div>
+          <div class="feat-title">SETUP THE DANCE VOL.12</div>
+          <div class="feat-meta">Tech House · 128 BPM · 1h 24min</div>
+          <div class="feat-actions">
+            <button class="btn-primary" onclick="event.stopPropagation();togglePlay()">▶ ASCOLTA LIVE</button>
+            <button class="btn-ghost" onclick="event.stopPropagation();switchTab('classifica',document.querySelectorAll('.ntab')[1])">Vota</button>
+          </div>
+        </div>
+      </div>
+      <div class="sec-label">Media Highlights</div>
+      <div class="list-card"><div class="list-art">🔥</div><div class="list-info"><div class="list-title">Setup The Dance Vol.11</div><div class="list-meta">DJ Sara K · House · 132 BPM</div></div><div class="list-right"><div class="list-stat">7.6k</div><div class="list-stat-label">voti</div></div></div>
+      <div class="list-card"><div class="list-art">⚡</div><div class="list-info"><div class="list-title">Techno Underground Vol.4</div><div class="list-meta">DJ Ferro · Techno · 140 BPM</div></div><div class="list-right"><div class="list-stat">6.2k</div><div class="list-stat-label">voti</div></div></div>
+      <div class="list-card"><div class="list-art">🌊</div><div class="list-info"><div class="list-title">Deep House Session #8</div><div class="list-meta">DJ Luca R · Deep House</div></div><div class="list-right"><div class="list-stat">4.3k</div><div class="list-stat-label">voti</div></div></div>
+      <div class="sec-label" style="margin-top:16px;">Prossimo Evento</div>
+      <div id="nextEventHome"></div>
+    </div>
+
+    <!-- CLASSIFICA -->
+    <div id="tab-classifica" class="tab-panel">
+      <div class="sec-label">Classifica DJ Set</div>
+      <div class="sec-sub">Marzo 2026 · Vota il tuo preferito</div>
+      <div style="background:rgba(255,106,0,0.08);border:1px solid rgba(255,106,0,0.2);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:rgba(255,106,0,0.9);display:flex;gap:8px;align-items:center;">
+        <span>🗳️</span><span>1 voto/mese · login richiesto · voti social contano doppio</span>
+      </div>
+      <div id="chartList"></div>
+    </div>
+
+    <!-- DJ SET -->
+    
+<div id="tab-djset" class="tab-panel">
+      <div class="sec-label">DJ Set</div>
+      <div class="feat-card">
+        <div class="feat-img" style="height:auto;background:#000;"><iframe scrolling="0" frameborder="no" style="width:100%;height:190px;display:block;" src="https://share.xdevel.com/player/3285"></iframe></div>
+        <div class="feat-body">
+          <div class="feat-dj-row"><div class="feat-dj-dot"></div><div class="feat-dj-name" id="djFeaturedBadge">FEATURED · EXCLUSIVE</div></div>
+          <div class="feat-title" id="djFeaturedTitle">SETUP THE DANCE VOL.12</div>
+          <div class="feat-meta" id="djFeaturedMeta">DJ Marco Verdi · 1h 24min · 128 BPM · Tech House</div>
+          <div style="display:flex;gap:12px;margin-top:10px;background:rgba(0,0,0,0.3);border-radius:8px;padding:10px;">
+            <div style="text-align:center;flex:1;"><div style="font-family:var(--font-display);font-size:18px;color:var(--orange);" id="djStatApp">847</div><div style="font-size:9px;color:var(--muted);letter-spacing:1px;">APP</div></div>
+            <div style="width:1px;background:var(--border);"></div>
+            <div style="text-align:center;flex:1;"><div style="font-family:var(--font-display);font-size:18px;color:#d400ff;" id="djStatCat">90</div><div style="font-size:9px;color:var(--muted);letter-spacing:1px;">CAT</div></div>
+            <div style="width:1px;background:var(--border);"></div>
+            <div style="text-align:center;flex:1;"><div style="font-family:var(--font-display);font-size:18px;color:#ffd700;" id="djStatTotal">9</div><div style="font-size:9px;color:var(--muted);letter-spacing:1px;">MIX</div></div>
+          </div>
+          <div class="feat-actions">
+            <button class="btn-primary" onclick="playDjCurrent()">▶ PLAY</button>
+            <button class="btn-ghost" id="favBtn1" onclick="toggleFav(this)">♡ Salva</button>
+            <button class="btn-ghost" onclick="openModal()">🗳 Vota</button>
+            <button class="pref-btn" data-set-id="featured-dj" onclick="togglePref(this,'featured-dj')">♡ Preferenze</button>
+          </div>
+          <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px;">
+            <div style="font-size:10px;letter-spacing:2px;color:var(--muted);margin-bottom:8px;font-weight:600;">COMMENTI</div>
+            <div style="display:flex;gap:8px;margin-bottom:8px;"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--pink));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;color:#000;">MR</div><div><div style="font-size:12px;font-weight:600;margin-bottom:1px;">Marco R.</div><div style="font-size:11px;color:var(--muted);">Il drop alle 23min è leggendario 🔥</div></div></div>
+            <div style="display:flex;gap:8px;"><input style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:20px;padding:8px 14px;color:#fff;font-size:14px;outline:none;" placeholder="Commenta..." onfocus="requireLogin()"><button style="background:linear-gradient(90deg,var(--orange),var(--pink));border:none;color:#fff;border-radius:20px;padding:8px 14px;cursor:pointer;font-size:11px;font-weight:700;">↑</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="sec-label">Tutti i Mix</div>
+      <div style="display:flex;gap:10px;align-items:center;margin:10px 0 14px;">
+        <label for="categorySelect" style="font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;">Categoria</label>
+        <select id="categorySelect" style="flex:1;background:rgba(255,255,255,0.06);color:#fff;border:1px solid var(--border);border-radius:10px;padding:11px 12px;font-size:13px;outline:none;"></select>
+      </div>
+      <div id="djMixList"></div>
+    </div>
+
+    <!-- PALINSESTO -->
+
+    <div id="tab-palinsesto" class="tab-panel">
+      <div class="sec-label">Palinsesto</div>
+      <div class="sec-sub">Programmazione settimanale Drop Station Radio</div>
+      <div class="sched-day">
+        <div class="sched-day-label">LUNEDI</div>
+        <div class="sched-slot"><div class="sched-time">08:00</div><div class="sched-show"><div class="sched-show-name">Morning Drop</div><div class="sched-show-dj">DJ Marco Verdi</div></div></div>
+        <div class="sched-slot"><div class="sched-time">12:00</div><div class="sched-show"><div class="sched-show-name">Lunch Beat</div><div class="sched-show-dj">DJ Sara K</div></div></div>
+        <div class="sched-slot"><div class="sched-time">18:00</div><div class="sched-show"><div class="sched-show-name">Sunset Session</div><div class="sched-show-dj">DJ Luca R</div></div></div>
+        <div class="sched-slot"><div class="sched-time">22:00</div><div class="sched-show"><div class="sched-show-name">Night Groove</div><div class="sched-show-dj">DJ Ferro</div></div></div>
+      </div>
+      <div class="sched-day">
+        <div class="sched-day-label">MARTEDI</div>
+        <div class="sched-slot"><div class="sched-time">08:00</div><div class="sched-show"><div class="sched-show-name">Wake Up Mix</div><div class="sched-show-dj">DJ Maia</div></div></div>
+        <div class="sched-slot"><div class="sched-time">12:00</div><div class="sched-show"><div class="sched-show-name">Midday Vibes</div><div class="sched-show-dj">DJ Bello</div></div></div>
+        <div class="sched-slot"><div class="sched-time">18:00</div><div class="sched-show"><div class="sched-show-name">Drive Time</div><div class="sched-show-dj">DJ Marco Verdi</div></div></div>
+        <div class="sched-slot"><div class="sched-time">22:00</div><div class="sched-show"><div class="sched-show-name">Techno Tuesday</div><div class="sched-show-dj">DJ Ferro</div></div></div>
+      </div>
+      <div class="sched-day">
+        <div class="sched-day-label">MERCOLEDI</div>
+        <div class="sched-slot"><div class="sched-time">08:00</div><div class="sched-show"><div class="sched-show-name">Morning Drop</div><div class="sched-show-dj">DJ Sara K</div></div></div>
+        <div class="sched-slot"><div class="sched-time">12:00</div><div class="sched-show"><div class="sched-show-name">Deep Lunch</div><div class="sched-show-dj">DJ Luca R</div></div></div>
+        <div class="sched-slot"><div class="sched-time">18:00</div><div class="sched-show"><div class="sched-show-name">Melodic Hour</div><div class="sched-show-dj">DJ Maia</div></div></div>
+        <div class="sched-slot"><div class="sched-time">22:00</div><div class="sched-show"><div class="sched-show-name">Underground Night</div><div class="sched-show-dj">DJ Kiko</div></div></div>
+      </div>
+      <div class="sched-day">
+        <div class="sched-day-label">GIOVEDI</div>
+        <div class="sched-slot"><div class="sched-time">08:00</div><div class="sched-show"><div class="sched-show-name">Wake Up Mix</div><div class="sched-show-dj">DJ Bello</div></div></div>
+        <div class="sched-slot"><div class="sched-time">12:00</div><div class="sched-show"><div class="sched-show-name">Lunch Beat</div><div class="sched-show-dj">DJ Marco Verdi</div></div></div>
+        <div class="sched-slot"><div class="sched-time">18:00</div><div class="sched-show"><div class="sched-show-name">Afro Session</div><div class="sched-show-dj">DJ Bello</div></div></div>
+        <div class="sched-slot"><div class="sched-time">22:00</div><div class="sched-show"><div class="sched-show-name">Late Night Minimal</div><div class="sched-show-dj">DJ Kiko</div></div></div>
+      </div>
+      <div class="sched-day">
+        <div class="sched-day-label">VENERDI</div>
+        <div class="sched-slot"><div class="sched-time">08:00</div><div class="sched-show"><div class="sched-show-name">Morning Drop</div><div class="sched-show-dj">DJ Marco Verdi</div></div></div>
+        <div class="sched-slot"><div class="sched-time">14:00</div><div class="sched-show"><div class="sched-show-name">Pre-Party Warm Up</div><div class="sched-show-dj">DJ Sara K</div></div></div>
+        <div class="sched-slot"><div class="sched-time">18:00</div><div class="sched-show"><div class="sched-show-name">Friday Groove</div><div class="sched-show-dj">DJ Luca R</div></div></div>
+        <div class="sched-slot"><div class="sched-time">22:00</div><div class="sched-show"><div class="sched-show-name">Setup The Dance Live</div><div class="sched-show-dj">DJ Marco Verdi &amp; Guest</div></div><div class="sched-live-badge">LIVE</div></div>
+      </div>
+      <div class="sched-day">
+        <div class="sched-day-label">SABATO</div>
+        <div class="sched-slot"><div class="sched-time">10:00</div><div class="sched-show"><div class="sched-show-name">Weekend Chill</div><div class="sched-show-dj">DJ Maia</div></div></div>
+        <div class="sched-slot"><div class="sched-time">14:00</div><div class="sched-show"><div class="sched-show-name">House Marathon</div><div class="sched-show-dj">DJ Sara K</div></div></div>
+        <div class="sched-slot"><div class="sched-time">18:00</div><div class="sched-show"><div class="sched-show-name">Sunset Terrace</div><div class="sched-show-dj">DJ Luca R</div></div></div>
+        <div class="sched-slot"><div class="sched-time">22:00</div><div class="sched-show"><div class="sched-show-name">Saturday Night Drop</div><div class="sched-show-dj">DJ Ferro &amp; DJ Kiko</div></div><div class="sched-live-badge">LIVE</div></div>
+      </div>
+      <div class="sched-day">
+        <div class="sched-day-label">DOMENICA</div>
+        <div class="sched-slot"><div class="sched-time">10:00</div><div class="sched-show"><div class="sched-show-name">Sunday Morning Vibes</div><div class="sched-show-dj">DJ Maia</div></div></div>
+        <div class="sched-slot"><div class="sched-time">14:00</div><div class="sched-show"><div class="sched-show-name">Deep Sunday</div><div class="sched-show-dj">DJ Luca R</div></div></div>
+        <div class="sched-slot"><div class="sched-time">18:00</div><div class="sched-show"><div class="sched-show-name">Classifica Countdown</div><div class="sched-show-dj">DJ Marco Verdi</div></div></div>
+        <div class="sched-slot"><div class="sched-time">22:00</div><div class="sched-show"><div class="sched-show-name">Closing Set</div><div class="sched-show-dj">DJ Bello</div></div></div>
+      </div>
+    </div>
+
+    <!-- EVENTI -->
+    <div id="tab-eventi" class="tab-panel">
+      <div class="sec-label">Events</div>
+      <div class="sec-sub">Get Ready to Setup the Dance Floor 🎉</div>
+      <div id="eventiList">
+        <div style="text-align:center;padding:32px 0;color:var(--muted);font-size:13px;">Caricamento eventi...</div>
+      </div>
+    </div>
+
+    <!-- NEWS -->
+    <div id="tab-news" class="tab-panel">
+      <div class="sec-label">News</div>
+      <div class="sec-sub">Le ultime notizie dal mondo Dance &amp; DJing</div>
+      <div class="news-row"><div class="news-img">🎵</div><div class="news-body"><div class="news-tag">Musica</div><div class="news-title-text">Le uscite dance della settimana da non perdere</div><div class="news-date">14 Mar 2026</div></div></div>
+      <div class="news-row"><div class="news-img">🎛️</div><div class="news-body"><div class="news-tag">Tutorial</div><div class="news-title-text">Come costruire un drop perfetto: guida pratica</div><div class="news-date">12 Mar 2026</div></div></div>
+      <div class="news-row"><div class="news-img">🏆</div><div class="news-body"><div class="news-tag">Charts</div><div class="news-title-text">Classifica DJ Set: chi guida a meta marzo?</div><div class="news-date">10 Mar 2026</div></div></div>
+      <div class="news-row"><div class="news-img">🌍</div><div class="news-body"><div class="news-tag">Scena</div><div class="news-title-text">Il clubbing in Abruzzo: la scena che cresce</div><div class="news-date">9 Mar 2026</div></div></div>
+      <div class="news-row"><div class="news-img">⚡</div><div class="news-body"><div class="news-tag">Tech</div><div class="news-title-text">Nuovi controller DJ 2026: i migliori sotto i 500</div><div class="news-date">7 Mar 2026</div></div></div>
+      <div class="news-row"><div class="news-img">🎤</div><div class="news-body"><div class="news-tag">Intervista</div><div class="news-title-text">DJ Marco Verdi racconta Setup The Dance Vol.12</div><div class="news-date">5 Mar 2026</div></div></div>
+      <div class="news-row"><div class="news-img">🔊</div><div class="news-body"><div class="news-tag">Recensione</div><div class="news-title-text">Le migliori tracce house del 2026 finora</div><div class="news-date">3 Mar 2026</div></div></div>
+      <div class="news-row"><div class="news-img">📅</div><div class="news-body"><div class="news-tag">Eventi</div><div class="news-title-text">Drop Station Party: tutto quello che c'e da sapere</div><div class="news-date">1 Mar 2026</div></div></div>
+      <div style="margin-top:16px;"><div class="sec-label">Trending</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;">Top House Tracks</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;">DJ Gear &amp; Tech</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;">Italy Dance News</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;">Melodic Techno</div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;cursor:pointer;">Abruzzo Sound</div>
+      </div></div>
+    </div>
+
+    <!-- MEDIA -->
+    <div id="tab-media" class="tab-panel">
+      <div class="sec-label">Media</div>
+      <div class="sec-sub">Foto, Video &amp; Contenuti dalla Community</div>
+
+      <div class="sec-label" style="font-size:16px;">Video</div>
+      <div class="media-grid">
+        <div class="media-card media-full">
+          <div class="media-thumb" style="background:linear-gradient(135deg,rgba(255,106,0,0.3),rgba(212,0,255,0.2));"><div class="media-play-icon">▶</div><span style="font-size:50px;opacity:0.3;">🎬</span></div>
+          <div class="media-info"><div class="media-title">Setup The Dance Vol.12 - Full Live Set</div><div class="media-meta">DJ Marco Verdi · 1h 24min · 12.4k views</div></div>
+        </div>
+        <div class="media-card">
+          <div class="media-thumb"><div class="media-play-icon">▶</div><span style="opacity:0.4;">🎛️</span></div>
+          <div class="media-info"><div class="media-title">Techno Underground Vol.4</div><div class="media-meta">DJ Ferro · 8.2k views</div></div>
+        </div>
+        <div class="media-card">
+          <div class="media-thumb"><div class="media-play-icon">▶</div><span style="opacity:0.4;">🌊</span></div>
+          <div class="media-info"><div class="media-title">Deep House Session #8</div><div class="media-meta">DJ Luca R · 5.1k views</div></div>
+        </div>
+        <div class="media-card">
+          <div class="media-thumb"><div class="media-play-icon">▶</div><span style="opacity:0.4;">💜</span></div>
+          <div class="media-info"><div class="media-title">Melodic Journey Live</div><div class="media-meta">DJ Maia · 4.7k views</div></div>
+        </div>
+        <div class="media-card">
+          <div class="media-thumb"><div class="media-play-icon">▶</div><span style="opacity:0.4;">🔥</span></div>
+          <div class="media-info"><div class="media-title">Afro House Vibes Set</div><div class="media-meta">DJ Bello · 3.9k views</div></div>
+        </div>
+      </div>
+
+      <div class="sec-label" style="font-size:16px;margin-top:8px;">Foto &amp; Gallery</div>
+      <div class="media-grid">
+        <div class="media-card">
+          <div class="media-thumb" style="background:linear-gradient(135deg,rgba(255,200,0,0.2),rgba(255,106,0,0.2));"><span style="opacity:0.5;">📸</span></div>
+          <div class="media-info"><div class="media-title">Drop Station Party - Mar 2026</div><div class="media-meta">24 foto</div></div>
+        </div>
+        <div class="media-card">
+          <div class="media-thumb" style="background:linear-gradient(135deg,rgba(212,0,255,0.2),rgba(255,34,68,0.15));"><span style="opacity:0.5;">📸</span></div>
+          <div class="media-info"><div class="media-title">DJ Battle Regionale</div><div class="media-meta">18 foto</div></div>
+        </div>
+        <div class="media-card">
+          <div class="media-thumb" style="background:linear-gradient(135deg,rgba(0,200,255,0.15),rgba(212,0,255,0.15));"><span style="opacity:0.5;">📸</span></div>
+          <div class="media-info"><div class="media-title">Setup The Dance Outdoor</div><div class="media-meta">32 foto</div></div>
+        </div>
+        <div class="media-card">
+          <div class="media-thumb" style="background:linear-gradient(135deg,rgba(255,106,0,0.2),rgba(255,34,68,0.15));"><span style="opacity:0.5;">📸</span></div>
+          <div class="media-info"><div class="media-title">Backstage DJ Session</div><div class="media-meta">15 foto</div></div>
+        </div>
+      </div>
+
+      <div class="sec-label" style="font-size:16px;margin-top:8px;">Audio &amp; Podcast</div>
+      <div class="list-card"><div class="list-art">🎙️</div><div class="list-info"><div class="list-title">Drop Station Podcast Ep.12</div><div class="list-meta">Intervista a DJ Marco Verdi · 45 min</div></div><div class="list-right"><div class="list-stat">▶</div></div></div>
+      <div class="list-card"><div class="list-art">🎙️</div><div class="list-info"><div class="list-title">Drop Station Podcast Ep.11</div><div class="list-meta">La scena techno in Italia · 38 min</div></div><div class="list-right"><div class="list-stat">▶</div></div></div>
+      <div class="list-card"><div class="list-art">🎙️</div><div class="list-info"><div class="list-title">Drop Station Podcast Ep.10</div><div class="list-meta">DJ Gear: consigli per iniziare · 52 min</div></div><div class="list-right"><div class="list-stat">▶</div></div></div>
+    </div>
+
+    <!-- SOCIAL -->
+    <div id="tab-social" class="tab-panel">
+      <div class="sec-label">Social Media</div>
+      <div class="social-grid">
+        <div class="soc-card"><div class="soc-icon">📸</div><div><div class="soc-name">Instagram</div><div class="soc-count">12.4k</div></div></div>
+        <div class="soc-card"><div class="soc-icon">👥</div><div><div class="soc-name">Facebook</div><div class="soc-count">8.7k</div></div></div>
+        <div class="soc-card"><div class="soc-icon">▶️</div><div><div class="soc-name">YouTube</div><div class="soc-count">5.2k</div></div></div>
+        <div class="soc-card"><div class="soc-icon">🎵</div><div><div class="soc-name">TikTok</div><div class="soc-count">21.8k</div></div></div>
+        <div class="soc-card"><div class="soc-icon">🔊</div><div><div class="soc-name">SoundCloud</div><div class="soc-count">3.1k</div></div></div>
+        <div class="soc-card"><div class="soc-icon">✖</div><div><div class="soc-name">X / Twitter</div><div class="soc-count">4.5k</div></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;"><div style="font-family:var(--font-display);font-size:22px;color:var(--orange);">55.7k</div><div style="font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:1px;">FOLLOWER</div></div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;"><div style="font-family:var(--font-display);font-size:22px;color:var(--orange);">184k</div><div style="font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:1px;">LIKE</div></div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;"><div style="font-family:var(--font-display);font-size:22px;color:var(--orange);">+12%</div><div style="font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:1px;">CRESCITA</div></div>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div id="tab-submit" class="tab-panel">
+      <div class="sec-label">Join & Submit</div>
+      <div class="sec-sub">Are you a DJ? Submit your set to the Drop Station community.</div>
+      <div class="submit-section">
+        <div class="submit-title">SUBMIT YOUR DJ SET</div>
+        <div class="submit-sub">Invia il tuo mix e fatti votare ogni mese.</div>
+        <input class="field" type="text" placeholder="Nome DJ / Alias" autocomplete="name">
+        <input class="field" type="text" placeholder="Titolo del mix">
+        <input class="field" type="text" placeholder="Genere (es. Tech House, Techno...)">
+        <input class="field" type="url" placeholder="Link SoundCloud / Mixcloud" inputmode="url">
+        <input class="field" type="number" placeholder="BPM" inputmode="numeric">
+        <button class="btn-submit-red" onclick="requireLogin()">SUBMIT YOUR DJ SET</button>
+      </div>
+      <div class="submit-section">
+        <div class="submit-title" style="font-size:18px;">REGOLE</div>
+        <div style="font-size:12px;color:var(--muted);line-height:2;margin-top:8px;">
+          ✓ Mix originale — minimo 45 minuti<br>
+          ✓ Un solo set al mese per DJ<br>
+          ✓ Classifica reset ogni 1° del mese<br>
+          ✓ I voti social contano doppio<br>
+          ✓ I top 3 vengono promossi sui social Drop Station
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILO -->
+    <div id="tab-profilo" class="tab-panel">
+      <div id="profileGuest" style="text-align:center;padding:40px 16px;">
+        <img src="data:image/jpeg;base64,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" style="width:80px;height:80px;border-radius:16px;object-fit:cover;margin-bottom:16px;box-shadow:0 0 30px rgba(255,106,0,0.4);" alt="DS">
+        <div style="font-family:var(--font-display);font-size:24px;letter-spacing:1px;background:linear-gradient(90deg,var(--orange),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;">UNISCITI ALLA COMMUNITY</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.6;">Vota i DJ set, salva i mix, crea playlist<br>e segui i tuoi DJ preferiti.</div>
+        <button onclick="openModal()" style="background:linear-gradient(90deg,var(--orange),var(--pink));border:none;color:#fff;font-size:13px;font-weight:700;padding:14px 36px;border-radius:10px;cursor:pointer;letter-spacing:1px;-webkit-tap-highlight-color:transparent;">REGISTRATI ORA</button>
+        <div style="margin-top:14px;font-size:12px;color:var(--muted);cursor:pointer;" onclick="openModal()">Hai già un account? <span style="color:var(--orange);">Accedi</span></div>
+      </div>
+      <div id="profileLogged" style="display:none;">
+        <div class="profile-hero-card">
+          <div class="profile-av" id="profAv">?</div>
+          <div><div class="profile-name-text" id="profName">Utente</div><div class="profile-handle" id="profHandle">@utente</div><div class="badge-row"><div class="pbadge pb-fan">FAN</div><div class="pbadge pb-voter">VOTER</div></div></div>
+        </div>
+        <div class="stats-row">
+          <div class="pstat"><div class="pstat-n">1</div><div class="pstat-l">Voto</div></div>
+          <div class="pstat"><div class="pstat-n" id="pFav">0</div><div class="pstat-l">Salvati</div></div>
+          <div class="pstat"><div class="pstat-n" id="pFollow">0</div><div class="pstat-l">Seguiti</div></div>
+          <div class="pstat"><div class="pstat-n">1</div><div class="pstat-l">Playlist</div></div>
+        </div>
+        <div class="list-card" style="margin-bottom:16px;"><div class="list-art">🎵</div><div class="list-info"><div class="list-title">I miei preferiti</div><div class="list-meta" id="pPlaylistMeta">0 mix</div></div><div class="list-right"><button style="background:linear-gradient(90deg,var(--orange),var(--pink));border:none;color:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font-size:11px;font-weight:700;">▶</button></div></div>
+        <button onclick="logout()" style="width:100%;background:none;border:1px solid rgba(255,34,68,0.3);color:#ff4466;font-size:12px;font-weight:700;padding:13px;border-radius:10px;cursor:pointer;letter-spacing:1px;-webkit-tap-highlight-color:transparent;">ESCI DALL'ACCOUNT</button>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="bnav-item active" id="bn-home" onclick="switchTab('home',document.querySelectorAll('.ntab')[0]);setNav('bn-home')"><div class="bnav-icon">🏠</div><div class="bnav-label">Home</div></button>
+    <button class="bnav-item" id="bn-djset" onclick="switchTab('djset',document.querySelectorAll('.ntab')[2]);setNav('bn-djset')"><div class="bnav-icon">🎛️</div><div class="bnav-label">DJ Set</div></button>
+    <button class="bnav-item" id="bn-eventi" onclick="switchTab('eventi',document.querySelectorAll('.ntab')[7]);setNav('bn-eventi')"><div class="bnav-icon">📅</div><div class="bnav-label">Eventi</div></button>
+    <button class="bnav-item" id="bn-news" onclick="switchTab('news',document.querySelectorAll('.ntab')[5]);setNav('bn-news')"><div class="bnav-icon">📰</div><div class="bnav-label">News</div></button>
+    <button class="bnav-item" id="bn-profilo" onclick="switchTab('profilo',document.querySelectorAll('.ntab')[9]);setNav('bn-profilo')"><div class="bnav-icon">👤</div><div class="bnav-label">Profilo</div></button>
+  </div>
+
+</div><!-- end app -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MODAL LOGIN -->
+<div class="modal-bg" id="modalBg" onclick="closeModalOut(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title-text">DROP STATION</div>
+    <div class="modal-sub" id="mSub">Entra nella community</div>
+    <div class="modal-tabs-row">
+      <button class="mtab active" id="mTabL" onclick="switchMTab('login')">Accedi</button>
+      <button class="mtab" id="mTabR" onclick="switchMTab('register')">Registrati</button>
+    </div>
+    <input class="field" type="email" placeholder="Email" id="mEmail" autocomplete="email" inputmode="email">
+    <input class="field" type="password" placeholder="Password" id="mPass" autocomplete="current-password">
+    <div id="mNameWrap" style="display:none;"><input class="field" type="text" placeholder="Nome utente" id="mName" autocomplete="username"></div>
+    <button class="btn-submit-red" id="mSubmitBtn" onclick="doLogin()" style="letter-spacing:2px;font-size:12px;">ACCEDI</button>
+    <div style="display:flex;align-items:center;gap:10px;margin:14px 0;"><div style="flex:1;height:1px;background:var(--border);"></div><div style="font-size:11px;color:var(--muted);">oppure</div><div style="flex:1;height:1px;background:var(--border);"></div></div>
+    <div class="soc-login-row">
+      <button class="soc-login-btn" onclick="socialLogin('Google')">🔵 Google</button>
+      <button class="soc-login-btn" onclick="socialLogin('Facebook')">👥 Facebook</button>
+    </div>
+  </div>
+</div>
+
+<audio id="djAudio" preload="none" style="display:none;"></audio>
+<iframe id="streamFrame" style="display:none;width:0;height:0;border:none;" src="" allow="autoplay" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+
+<script>
+// ===== PWA =====
+let deferredPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      console.log('SW registered', reg.scope);
+    }).catch(err => console.log('SW error', err));
+  });
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('installDismissed')) {
+    document.getElementById('installBanner').classList.add('show');
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').classList.remove('show');
+  showToast('✅ Drop Station installata!');
+  deferredPrompt = null;
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(r => {
+      if (r.outcome === 'accepted') showToast('🎛️ Installazione completata!');
+      deferredPrompt = null;
+    });
+  }
+}
+function dismissInstall() {
+  document.getElementById('installBanner').classList.remove('show');
+  localStorage.setItem('installDismissed', '1');
+}
+
+// OFFLINE
+window.addEventListener('online', () => document.getElementById('offlineBanner').classList.remove('show'));
+window.addEventListener('offline', () => document.getElementById('offlineBanner').classList.add('show'));
+if (!navigator.onLine) document.getElementById('offlineBanner').classList.add('show');
+
+// SPLASH
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hidden');
+    setTimeout(() => document.getElementById('splash').remove(), 500);
+  }, 1800);
+});
+
+// DEEP LINK da URL
+const urlParams = new URLSearchParams(window.location.search);
+const tabParam = urlParams.get('tab');
+if (tabParam) {
+  const tabBtn = Array.from(document.querySelectorAll('.ntab')).find(b => b.onclick && b.onclick.toString().includes("'"+tabParam+"'"));
+  if (tabBtn) setTimeout(() => tabBtn.click(), 2000);
+}
+
+// ===== APP STATE =====
+let state = {
+  loggedIn: false, user: null, votes: {}, favorites: [], hasVoted: false, preferences: {}
+};
+
+// Ripristina sessione da localStorage
+try {
+  const saved = localStorage.getItem('ds_state');
+  if (saved) {
+    const s = JSON.parse(saved);
+    if (s.loggedIn && s.user) {
+      state = s;
+      updateProfileUI();
+    }
+  }
+} catch(e) {}
+
+function saveState() {
+  try { localStorage.setItem('ds_state', JSON.stringify(state)); } catch(e) {}
+}
+
+
+// ===== DJSET BUNNY CATEGORIES =====
+const DJSET_CATEGORIES = {
+  "90": [
+    {title:"Afro80 001", dj:"HAB DJ", genre:"90 / Dance Classics", bpm:"128", icon:"🪩", file:"Afro80 001.mp3"},
+    {title:"Afro80 002", dj:"HAB DJ", genre:"90 / Dance Classics", bpm:"128", icon:"💿", file:"Afro80 002.mp3"},
+    {title:"Afro80 003", dj:"HAB DJ", genre:"90 / Dance Classics", bpm:"128", icon:"🕺", file:"Afro80 003.mp3"},
+    {title:"Afro80 004", dj:"HAB DJ", genre:"90 / Dance Classics", bpm:"128", icon:"✨", file:"Afro80 004.mp3"},
+    {title:"HAB Dj - 80's Vs 90's", dj:"HAB DJ", genre:"Dance Classics", bpm:"128", icon:"🔥", file:"HAB Dj - 80's Vs 90's.mp3"},
+    {title:"HAB Dj - Absolute Dance Hits 90's", dj:"HAB DJ", genre:"Dance Classics", bpm:"128", icon:"🎯", file:"HAB Dj - Absolute Dance Hits 90's.mp3"},
+    {title:"TOP MIX 90_1", dj:"HAB DJ", genre:"Top 90 Mix", bpm:"128", icon:"🎚️", file:"TOP MIX 90_1.mp3"},
+    {title:"TOP MIX 90_2", dj:"HAB DJ", genre:"Top 90 Mix", bpm:"128", icon:"📀", file:"TOP MIX 90_2.mp3"},
+    {title:"TOP MIX 90_3", dj:"HAB DJ", genre:"Top 90 Mix", bpm:"128", icon:"🚀", file:"TOP MIX 90_3.mp3"}
+  ],
+  "AFRO": [
+    {title:"FERDY AFR01", dj:"FERDY", genre:"Afro", bpm:"124", icon:"🌍", file:"FERDY AFR01.mp3"},
+    {title:"FERDY AFR02", dj:"FERDY", genre:"Afro", bpm:"124", icon:"🥁", file:"FERDY AFR02.mp3"}
+  ],
+  "BRASIL": [
+    {title:"BRAZILIAN FUNK 001", dj:"FERDY", genre:"Brasil", bpm:"128", icon:"🇧🇷", file:"BRAZILIAN FUNK 001.mp3"},
+    {title:"FERDY THDB1", dj:"FERDY", genre:"Brasil", bpm:"128", icon:"🔥", file:"FERDY THDB1.mp3"},
+    {title:"FERDY THDB2", dj:"FERDY", genre:"Brasil", bpm:"128", icon:"🔥", file:"FERDY THDB2.mp3"},
+    {title:"FERDY THDB3", dj:"FERDY", genre:"Brasil", bpm:"128", icon:"🔥", file:"FERDY THDB3.mp3"},
+    {title:"FERDY THDB4", dj:"FERDY", genre:"Brasil", bpm:"128", icon:"🔥", file:"FERDY THDB4.mp3"},
+    {title:"FERDY THDB5", dj:"FERDY", genre:"Brasil", bpm:"128", icon:"🔥", file:"FERDY THDB5.mp3"},
+    {title:"FERDY THDB6", dj:"FERDY", genre:"Brasil", bpm:"128", icon:"🔥", file:"FERDY THDB6.mp3"},
+    {title:"FERDY THDB7", dj:"FERDY", genre:"Brasil", bpm:"128", icon:"🔥", file:"FERDY THDB7.mp3"},
+    {title:"FERDY THDB8", dj:"FERDY", genre:"Brasil", bpm:"128", icon:"🔥", file:"FERDY THDB8.mp3"},
+    {title:"Ferdy4KL", dj:"FERDY", genre:"Brasil", bpm:"128", icon:"🇧🇷", file:"Ferdy4KL.mp3"},
+    {title:"FERDYTHDB10", dj:"FERDY", genre:"Brasil", bpm:"128", icon:"🇧🇷", file:"FERDYTHDB10.mp3"},
+    {title:"TOP BRASIL MIX", dj:"FERDY", genre:"Brasil Top", bpm:"128", icon:"☀️", file:"TOP BRASIL MIX.mp3"},
+    {title:"TOP BRASIL MIX 2", dj:"FERDY", genre:"Brasil Top", bpm:"128", icon:"☀️", file:"TOP BRASIL MIX 2.mp3"}
+  ],
+  "DEEP": [
+    {title:"FERDYDH01", dj:"FERDY", genre:"Deep House", bpm:"122", icon:"🌊", file:"FERDYDH01.mp3"},
+    {title:"FERDYDH02", dj:"FERDY", genre:"Deep House", bpm:"122", icon:"🌊", file:"FERDYDH02.mp3"},
+    {title:"FERDYDH03", dj:"FERDY", genre:"Deep House", bpm:"122", icon:"🌊", file:"FERDYDH03.mp3"},
+    {title:"FERDYDH04", dj:"FERDY", genre:"Deep House", bpm:"122", icon:"🌊", file:"FERDYDH04.mp3"},
+    {title:"FERDYDH05", dj:"FERDY", genre:"Deep House", bpm:"122", icon:"🌊", file:"FERDYDH05.mp3"},
+    {title:"FERDYDH06", dj:"FERDY", genre:"Deep House", bpm:"122", icon:"🌊", file:"FERDYDH06.mp3"},
+    {title:"GIANLUCAFRATTI06112025_01", dj:"GIANLUCA FRATTI", genre:"Deep House", bpm:"122", icon:"🎛️", file:"GIANLUCAFRATTI06112025_01.mp3"},
+    {title:"GIANLUCAFRATTISET_2_2025_01", dj:"GIANLUCA FRATTI", genre:"Deep House", bpm:"122", icon:"🎛️", file:"GIANLUCAFRATTISET_2_2025_01.mp3"},
+    {title:"Queen what", dj:"FERDY", genre:"Deep House", bpm:"122", icon:"👑", file:"Queen what.mp3"},
+    {title:"THE SOUND OF THE UNDERGROUND DJ GIANLUCA FRATTI 2025 02", dj:"GIANLUCA FRATTI", genre:"Deep House", bpm:"122", icon:"🎚️", file:"THE SOUND OF THE UNDERGROUND DJ GIANLUCA FRATTI 2025 02.mp3"},
+    {title:"VANILLA HOUSE MUSIC DJ 2025 01", dj:"VANILLA HOUSE MUSIC", genre:"Deep House", bpm:"122", icon:"🍦", file:"VANILLA HOUSE MUSIC DJ 2025 01.mp3"}
+  ],
+  "EDM": [
+    {title:"1001 01012026", dj:"1001", genre:"EDM", bpm:"128", icon:"⚡", file:"1001 01012026.mp3"},
+    {title:"1001 08032026", dj:"1001", genre:"EDM", bpm:"128", icon:"⚡", file:"1001 08032026.mp3"},
+    {title:"1001 22022026", dj:"1001", genre:"EDM", bpm:"128", icon:"⚡", file:"1001 22022026.mp3"},
+    {title:"1001 31122025", dj:"1001", genre:"EDM", bpm:"128", icon:"⚡", file:"1001 31122025.mp3"},
+    {title:"1001 Track of the year 310525", dj:"1001", genre:"EDM", bpm:"128", icon:"🏆", file:"1001 Track of the year 310525.mp3"},
+    {title:"BetHipe mix001", dj:"BetHipe", genre:"EDM", bpm:"128", icon:"🎆", file:"BetHipe mix001.mp3"},
+    {title:"BetHipe mix002", dj:"BetHipe", genre:"EDM", bpm:"128", icon:"🎆", file:"BetHipe mix002.mp3"}
+  ],
+  "EVER": [
+    {title:"FERDFH01", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"✨", file:"FERDFH01.mp3"},
+    {title:"FERDFH02", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"✨", file:"FERDFH02.mp3"},
+    {title:"FERDFH03", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"✨", file:"FERDFH03.mp3"},
+    {title:"FERDY MIX000", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"💿", file:"FERDY MIX000.mp3"},
+    {title:"FERDY REVENGE 1", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"🔥", file:"FERDY REVENGE 1.mp3"},
+    {title:"FERDY REVENGE 2", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"🔥", file:"FERDY REVENGE 2.mp3"},
+    {title:"FERDY REVENGE 3", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"🔥", file:"FERDY REVENGE 3.mp3"},
+    {title:"FERDYBT1", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"🎵", file:"FERDYBT1.mp3"},
+    {title:"FERDYBT2", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"🎵", file:"FERDYBT2.mp3"},
+    {title:"FERDYBT3", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"🎵", file:"FERDYBT3.mp3"},
+    {title:"FERDYBT4", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"🎵", file:"FERDYBT4.mp3"},
+    {title:"FERDYBT5", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"🎵", file:"FERDYBT5.mp3"},
+    {title:"FERDYBT6", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"🎵", file:"FERDYBT6.mp3"},
+    {title:"FERDYBT7", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"🎵", file:"FERDYBT7.mp3"},
+    {title:"FERDYBT9", dj:"FERDY", genre:"Evergreen", bpm:"124", icon:"🎵", file:"FERDYBT9.mp3"}
+  ],
+  "FUNKY": [
+    {title:"TOP FUNKY BEATPORT 001", dj:"FERDY", genre:"Funky", bpm:"125", icon:"🕺", file:"TOP FUNKY BEATPORT 001.mp3"},
+    {title:"TOP FUNKY BEATPORT 002", dj:"FERDY", genre:"Funky", bpm:"125", icon:"🕺", file:"TOP FUNKY BEATPORT 002.mp3"},
+    {title:"TOP FUNKY BEATPORT 003", dj:"FERDY", genre:"Funky", bpm:"125", icon:"🕺", file:"TOP FUNKY BEATPORT 003.mp3"},
+    {title:"TOP FUNKY HOUSE 100", dj:"FERDY", genre:"Funky", bpm:"125", icon:"🎷", file:"TOP FUNKY HOUSE 100.mp3"},
+    {title:"TOP FUNKY HOUSE 100 2", dj:"FERDY", genre:"Funky", bpm:"125", icon:"🎷", file:"TOP FUNKY HOUSE 100 2.mp3"},
+    {title:"FERDY1", dj:"FERDY", genre:"Funky", bpm:"125", icon:"🎶", file:"FERDY1.mp3"},
+    {title:"FERDY10", dj:"FERDY", genre:"Funky", bpm:"125", icon:"🎶", file:"FERDY10.mp3"},
+    {title:"FERDY11", dj:"FERDY", genre:"Funky", bpm:"125", icon:"🎶", file:"FERDY11.mp3"},
+    {title:"FERDY20", dj:"FERDY", genre:"Funky", bpm:"125", icon:"🎶", file:"FERDY20.mp3"}
+  ],
+  "HOUSE": [
+    {title:"TRAXHOUSE 001", dj:"FERDY", genre:"House", bpm:"124", icon:"🏠", file:"TRAXHOUSE 001.mp3"},
+    {title:"TRAX111", dj:"FERDY", genre:"House", bpm:"124", icon:"🏠", file:"TRAX111.mp3"},
+    {title:"TRAX112", dj:"FERDY", genre:"House", bpm:"124", icon:"🏠", file:"TRAX112.mp3"},
+    {title:"TRAX113", dj:"FERDY", genre:"House", bpm:"124", icon:"🏠", file:"TRAX113.mp3"},
+    {title:"FERDY5", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY5.mp3"},
+    {title:"FERDY6", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY6.mp3"},
+    {title:"FERDY7", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY7.mp3"},
+    {title:"FERDY8", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY8.mp3"},
+    {title:"FERDY9", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY9.mp3"},
+    {title:"FERDY10", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY10.mp3"},
+    {title:"FERDY11", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY11.mp3"},
+    {title:"FERDY12", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY12.mp3"},
+    {title:"FERDY13", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY13.mp3"},
+    {title:"FERDY14", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY14.mp3"},
+    {title:"FERDY15", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY15.mp3"},
+    {title:"FERDY16", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY16.mp3"},
+    {title:"FERDY17", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY17.mp3"},
+    {title:"FERDY18", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY18.mp3"},
+    {title:"FERDY19", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY19.mp3"},
+    {title:"FERDY20", dj:"FERDY", genre:"House", bpm:"124", icon:"🎛️", file:"FERDY20.mp3"}
+  ],
+  "ITALY": [
+    {title:"DJ ITA01", dj:"DROP STATION", genre:"Italy", bpm:"124", icon:"🇮🇹", file:"DJ ITA01.mp3"},
+    {title:"San Remo 2026", dj:"DROP STATION", genre:"Italy", bpm:"124", icon:"🇮🇹", file:"San Remo 2026.mp3"},
+    {title:"San Remo 2026 15", dj:"DROP STATION", genre:"Italy", bpm:"124", icon:"🇮🇹", file:"San Remo 2026 15.mp3"},
+    {title:"San Remo 2026 6 best", dj:"DROP STATION", genre:"Italy", bpm:"124", icon:"🇮🇹", file:"San Remo 2026 6 best.mp3"},
+    {title:"TOP ITALY 02", dj:"DROP STATION", genre:"Italy", bpm:"124", icon:"🎙️", file:"TOP ITALY 02.mp3"},
+    {title:"TOP ITALY 03", dj:"DROP STATION", genre:"Italy", bpm:"124", icon:"🎙️", file:"TOP ITALY 03.mp3"},
+    {title:"TOP ITALY SOUND 1.2", dj:"DROP STATION", genre:"Italy", bpm:"124", icon:"🎙️", file:"TOP ITALY SOUND 1.2.mp3"},
+    {title:"TOP ITALY SOUND 1.3", dj:"DROP STATION", genre:"Italy", bpm:"124", icon:"🎙️", file:"TOP ITALY SOUND 1.3.mp3"},
+    {title:"TOP ITALY SOUND 26_03_01", dj:"DROP STATION", genre:"Italy", bpm:"124", icon:"🎙️", file:"TOP ITALY SOUND 26_03_01.mp3"}
+  ],
+  "TECNO": [
+    {title:"FERDY TH08", dj:"FERDY", genre:"Techno", bpm:"130", icon:"🔊", file:"FERDY TH08.mp3"},
+    {title:"FERDY TH09", dj:"FERDY", genre:"Techno", bpm:"130", icon:"🔊", file:"FERDY TH09.mp3"},
+    {title:"FERDY TH10", dj:"FERDY", genre:"Techno", bpm:"130", icon:"🔊", file:"FERDY TH10.mp3"},
+    {title:"FERDY THDB1", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDY THDB1.mp3"},
+    {title:"FERDY THDB2", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDY THDB2.mp3"},
+    {title:"FERDY THDB3", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDY THDB3.mp3"},
+    {title:"FERDY THDB4", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDY THDB4.mp3"},
+    {title:"FERDY THDB5", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDY THDB5.mp3"},
+    {title:"FERDY THDB6", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDY THDB6.mp3"},
+    {title:"FERDY THDB7", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDY THDB7.mp3"},
+    {title:"FERDY THDB8", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDY THDB8.mp3"},
+    {title:"FERDYTHDB9", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDYTHDB9.mp3"},
+    {title:"FERDYTHDB10", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDYTHDB10.mp3"},
+    {title:"FERDY001THK", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDY001THK.mp3"},
+    {title:"FERDY002THK", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDY002THK.mp3"},
+    {title:"FERDYTHD3", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDYTHD3.mp3"},
+    {title:"FERDYTHD4", dj:"FERDY", genre:"Techno", bpm:"130", icon:"⚙️", file:"FERDYTHD4.mp3"}
+  ],
+  "TOPCHART": [
+    {title:"1001 01012026", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"🏆", file:"1001 01012026.mp3"},
+    {title:"1001 22022026", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"🏆", file:"1001 22022026.mp3"},
+    {title:"1001 31122025", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"🏆", file:"1001 31122025.mp3"},
+    {title:"1001 Track of the year 310525", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"🏆", file:"1001 Track of the year 310525.mp3"},
+    {title:"BetHipe mix001", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"🏆", file:"BetHipe mix001.mp3"},
+    {title:"BetHipe mix002", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"🏆", file:"BetHipe mix002.mp3"},
+    {title:"TOP 40 1001 WEEK 16_25", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"📈", file:"TOP 40 1001 WEEK 16_25.mp3"},
+    {title:"TOP 40 1001 WEEK 2_25", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"📈", file:"TOP 40 1001 WEEK 2_25.mp3"},
+    {title:"TOP 40 1001 WEEK 8_25", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"📈", file:"TOP 40 1001 WEEK 8_25.mp3"},
+    {title:"TOP FUNKY HOUSE 100", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"📈", file:"TOP FUNKY HOUSE 100.mp3"},
+    {title:"TOP MIX 90_1", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"📈", file:"TOP MIX 90_1.mp3"},
+    {title:"TOP MIX 90_2", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"📈", file:"TOP MIX 90_2.mp3"},
+    {title:"TOP MIX 90_3", dj:"TOPCHART", genre:"Top Chart", bpm:"128", icon:"📈", file:"TOP MIX 90_3.mp3"}
+  ]
+};
+const DJSET_ORDER = ["90","AFRO","BRASIL","DEEP","EDM","EVER","FUNKY","HOUSE","ITALY","TECNO","TOPCHART"];
+let currentDjCategory = "90";
+let currentDjIndex = 0;
+
+function bunnyTrackUrl(cat, file){
+  return "https://dropstation.b-cdn.net/DJSET/" + encodeURIComponent(cat) + "/" + encodeURIComponent(file).replace(/%2F/g,'/');
+}
+function getCurrentDjTracks(){ return DJSET_CATEGORIES[currentDjCategory] || []; }
+
+// ===== CHART =====
+const charts = [
+  {id:1,dj:'DJ Marco Verdi',mix:'Setup The Dance Vol.12',genre:'Tech House',bpm:'128',votes:847,sVotes:2100,icon:'🎛️'},
+  {id:2,dj:'DJ Sara K',mix:'Setup The Dance Vol.11',genre:'House',bpm:'132',votes:765,sVotes:1840,icon:'🔥'},
+  {id:3,dj:'DJ Ferro',mix:'Techno Underground Vol.4',genre:'Techno',bpm:'140',votes:621,sVotes:1200,icon:'⚡'},
+  {id:4,dj:'DJ Maia',mix:'Melodic Techno Journey',genre:'Melodic',bpm:'130',votes:548,sVotes:980,icon:'💜'},
+  {id:5,dj:'DJ Luca R',mix:'Deep House Session #8',genre:'Deep House',bpm:'124',votes:432,sVotes:760,icon:'🌊'},
+  {id:6,dj:'DJ Bello',mix:'Afro House Vibes',genre:'Afro House',bpm:'126',votes:387,sVotes:640,icon:'🎯'},
+  {id:7,dj:'DJ Kiko',mix:'Minimal Groove Vol.3',genre:'Minimal',bpm:'122',votes:299,sVotes:420,icon:'🎧'},
+];
+const rC=['rn-gold','rn-silver','rn-bronze'],tC=['top1','top2','top3'];
+
+function renderChart(){
+  const el=document.getElementById('chartList');
+  if(!el)return;
+  el.innerHTML='';
+  charts.sort((a,b)=>(b.votes+b.sVotes)-(a.votes+a.sVotes));
+  const mx=charts[0].votes+charts[0].sVotes;
+  charts.forEach((d,i)=>{
+    const tc=i<3?tC[i]:'',rc=i<3?rC[i]:'rn-normal';
+    const tot=d.votes+d.sVotes,pct=Math.round((tot/mx)*100);
+    const voted=state.votes[d.id];
+    el.innerHTML+=`<div class="rank-card ${tc}">
+      <div class="rank-num ${rc}">${i+1}</div>
+      <div class="rank-art">${d.icon}</div>
+      <div class="rank-info">
+        <div class="rank-dj">${d.dj}</div>
+        <div class="rank-mix">${d.mix} · ${d.bpm} BPM</div>
+        <div class="genre-pill">${d.genre}</div>
+        <div class="rank-bar"><div class="rank-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="vote-col">
+        <div class="vote-num">${(tot/1000).toFixed(1)}k</div>
+        <div class="vote-lbl">VOTI</div>
+        <button class="vote-btn-sm ${voted?'voted':''}" onclick="castVote(${d.id})">${voted?'✓':'🗳'}</button>
+      </div>
+    </div>`;
+  });
+}
+
+function castVote(id){
+  if(!state.loggedIn){openModal();return;}
+  if(state.hasVoted&&!state.votes[id]){showToast('⚠️ Hai già usato il voto mensile!');return;}
+  if(state.votes[id]){
+    state.votes[id]=false;
+    charts.find(d=>d.id===id).votes-=1;
+    state.hasVoted=false;
+    showToast('Voto rimosso');
+  } else {
+    state.votes[id]=true;
+    charts.find(d=>d.id===id).votes+=1;
+    state.hasVoted=true;
+    showToast('🗳️ Voto registrato!');
+  }
+  saveState();
+  renderChart();
+}
+
+function toggleFav(btn){
+  if(!state.loggedIn){openModal();return;}
+  const on=btn.textContent.includes('♥');
+  btn.textContent=on?'♡ Salva':'♥ Salvato';
+  btn.classList.toggle('active',!on);
+  if(!on){state.favorites.push(1);showToast('♥ Aggiunto ai preferiti');}
+  else{state.favorites=state.favorites.filter(f=>f!==1);}
+  document.getElementById('pFav').textContent=state.favorites.length;
+  document.getElementById('pPlaylistMeta').textContent=state.favorites.length+' mix';
+  saveState();
+}
+
+function requireLogin(){if(!state.loggedIn)openModal();}
+
+// ===== PREFERENCES =====
+function togglePref(btn, setId) {
+  if (!state.loggedIn) { openModal(); return; }
+  const isActive = state.preferences[setId];
+  if (isActive) {
+    delete state.preferences[setId];
+    btn.classList.remove('active');
+    btn.innerHTML = btn.dataset.setId && btn.closest('.feat-card') ? '♡ Preferenze' : '♡';
+    showToast('Rimosso dai preferiti');
+  } else {
+    state.preferences[setId] = true;
+    btn.classList.add('active');
+    btn.innerHTML = btn.dataset.setId && btn.closest('.feat-card') ? '♥ Nei preferiti' : '♥';
+    showToast('♥ Aggiunto ai preferiti!');
+  }
+  saveState();
+  restorePrefButtons();
+}
+
+function restorePrefButtons() {
+  document.querySelectorAll('.pref-btn').forEach(btn => {
+    const setId = btn.dataset.setId;
+    if (state.preferences[setId]) {
+      btn.classList.add('active');
+      btn.innerHTML = btn.closest('.feat-card') ? '♥ Nei preferiti' : '♥';
+    } else {
+      btn.classList.remove('active');
+      btn.innerHTML = btn.closest('.feat-card') ? '♡ Preferenze' : '♡';
+    }
+  });
+}
+
+// ===== PLAYER =====
+let playing=false;
+function togglePlay(){
+  const frame=document.getElementById('streamFrame');
+  const name=document.getElementById('onAirName');
+  if(!playing){
+    frame.src='https://share.xdevel.com/player/3285';
+    frame.style.display='block';
+    name.textContent='IN ONDA · Drop Station';
+    playing=true;
+    showToast('▶ Live in riproduzione');
+  } else {
+    frame.src='';
+    name.textContent='Drop Station Radio';
+    playing=false;
+    showToast('⏸ Riproduzione interrotta');
+  }
+}
+function updateDjFeatured(){
+  const tracks = getCurrentDjTracks();
+  if(!tracks.length) return;
+  const track = tracks[currentDjIndex] || tracks[0];
+  document.getElementById('djFeaturedBadge').textContent = currentDjCategory + ' · FEATURED';
+  document.getElementById('djFeaturedTitle').textContent = track.title;
+  document.getElementById('djFeaturedMeta').textContent = track.dj + ' · ' + track.genre + ' · ' + track.bpm + ' BPM';
+  document.getElementById('djStatCat').textContent = currentDjCategory;
+  document.getElementById('djStatTotal').textContent = tracks.length;
+  document.getElementById('djStatApp').textContent = 800 + currentDjIndex;
+}
+function populateDjCategories(){
+  const select = document.getElementById('categorySelect');
+  if(!select) return;
+  select.innerHTML = '';
+  DJSET_ORDER.forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat + ' · ' + (DJSET_CATEGORIES[cat]?.length || 0) + ' mix';
+    if(cat === currentDjCategory) opt.selected = true;
+    select.appendChild(opt);
+  });
+  select.onchange = function(){
+    currentDjCategory = this.value;
+    currentDjIndex = 0;
+    updateDjFeatured();
+    renderDjMixList();
+    showToast('Categoria: ' + currentDjCategory);
+  };
+}
+function renderDjMixList(){
+  const wrap = document.getElementById('djMixList');
+  if(!wrap) return;
+  const tracks = getCurrentDjTracks();
+  wrap.innerHTML = tracks.map((t, i) => '<div class="list-card ' + (i===currentDjIndex?'playing':'') + '" onclick="selectDjTrack(' + i + ')"><div class="list-art">' + t.icon + '</div><div class="list-info"><div class="list-title">' + t.title + '</div><div class="list-meta">' + t.dj + ' · ' + t.genre + ' · ' + t.bpm + ' BPM</div></div><div class="list-right"><button class="pref-btn" data-set-id="' + currentDjCategory + '-' + i + '" onclick="event.stopPropagation();togglePref(this,\'' + "' + currentDjCategory + '-' + i + '" + '\')">♡</button></div></div>').join('');
+  restorePrefButtons();
+}
+function selectDjTrack(i){
+  currentDjIndex = i;
+  updateDjFeatured();
+  renderDjMixList();
+}
+function playDjCurrent(){
+  const audio = document.getElementById('djAudio');
+  const tracks = getCurrentDjTracks();
+  if(!tracks.length || !audio) return;
+  const track = tracks[currentDjIndex];
+  const url = bunnyTrackUrl(currentDjCategory, track.file);
+  audio.src = url;
+  audio.play().catch(()=>{});
+  showToast('▶ ' + track.title);
+}
+
+// ===== NAV =====
+function toggleMenu(){
+  document.querySelector('.nav-tabs').classList.toggle('open');
+  document.getElementById('hamburgerBtn').classList.toggle('active');
+}
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(btn)btn.classList.add('active');
+  document.querySelector('.content').scrollTop=0;
+  // Close menu after selecting a tab
+  document.querySelector('.nav-tabs').classList.remove('open');
+  document.getElementById('hamburgerBtn').classList.remove('active');
+}
+function setNav(id){
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===== MODAL =====
+function openModal(){document.getElementById('modalBg').classList.add('open');}
+function closeModalOut(e){if(e.target===document.getElementById('modalBg'))document.getElementById('modalBg').classList.remove('open');}
+function switchMTab(m){
+  document.getElementById('mTabL').classList.toggle('active',m==='login');
+  document.getElementById('mTabR').classList.toggle('active',m==='register');
+  document.getElementById('mNameWrap').style.display=m==='register'?'block':'none';
+  document.getElementById('mSubmitBtn').textContent=m==='login'?'ACCEDI':'REGISTRATI';
+  document.getElementById('mSubmitBtn').onclick=m==='login'?doLogin:doRegister;
+}
+function doLogin(){
+  const email=document.getElementById('mEmail').value;
+  if(!email){showToast('⚠️ Inserisci email e password');return;}
+  loginUser(email.split('@')[0]);
+}
+function doRegister(){loginUser(document.getElementById('mName').value||'Fan');}
+function socialLogin(p){loginUser(p+' Fan');}
+function loginUser(name){
+  state.loggedIn=true;state.user=name;
+  updateProfileUI();
+  document.getElementById('modalBg').classList.remove('open');
+  showToast('👋 Benvenuto, '+name+'!');
+  saveState();
+}
+function updateProfileUI(){
+  if(!state.loggedIn)return;
+  const name=state.user;
+  const ini=name.slice(0,2).toUpperCase();
+  document.getElementById('profAv').textContent=ini;
+  document.getElementById('profName').textContent=name;
+  document.getElementById('profHandle').textContent='@'+name.toLowerCase().replace(/\s/g,'_');
+  document.getElementById('profileGuest').style.display='none';
+  document.getElementById('profileLogged').style.display='block';
+  document.getElementById('pFav').textContent=state.favorites.length;
+  document.getElementById('pPlaylistMeta').textContent=state.favorites.length+' mix';
+}
+function logout(){
+  state={loggedIn:false,user:null,votes:{},favorites:[],hasVoted:false,preferences:{}};
+  document.getElementById('profileGuest').style.display='block';
+  document.getElementById('profileLogged').style.display='none';
+  localStorage.removeItem('ds_state');
+  renderChart();
+  restorePrefButtons();
+  showToast('Disconnesso');
+}
+
+// ===== TOAST =====
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ===== INIT =====
+renderChart();
+populateDjCategories();
+updateDjFeatured();
+renderDjMixList();
+restorePrefButtons();
+
+// ===== GOOGLE CALENDAR EVENTS =====
+const MONTH_NAMES = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+
+function renderEventCard(ev, showPin) {
+  const dt = new Date(ev.dtstart);
+  const month = MONTH_NAMES[dt.getMonth()];
+  const day = dt.getDate();
+  const hours = dt.getHours().toString().padStart(2,'0');
+  const mins = dt.getMinutes().toString().padStart(2,'0');
+  const timeStr = (hours !== '00' || mins !== '00') ? ' · ore ' + hours + ':' + mins : '';
+  const loc = ev.location || '';
+  const venue = (showPin && loc ? '📍 ' : '') + (loc ? loc + timeStr : timeStr.replace(' · ',''));
+  return '<div class="ev-card">' +
+    '<div class="ev-date-col"><div class="ev-month">' + month + '</div><div class="ev-day">' + day + '</div></div>' +
+    '<div class="ev-body"><div class="ev-name">' + escHtml(ev.summary) + '</div>' +
+    (venue ? '<div class="ev-venue">' + escHtml(venue) + '</div>' : '') +
+    '</div></div>';
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function loadCalendarEvents() {
+  fetch('/.netlify/functions/calendar')
+    .then(function(res) { return res.json(); })
+    .then(function(events) {
+      if (!events || events.error) {
+        showEventsError();
+        return;
+      }
+      // Filter to upcoming events only
+      var now = new Date();
+      var upcoming = events.filter(function(e) {
+        var d = new Date(e.dtstart);
+        return d >= new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      });
+
+      // Render eventi tab
+      var listEl = document.getElementById('eventiList');
+      if (listEl) {
+        if (upcoming.length === 0) {
+          listEl.innerHTML = '<div style="text-align:center;padding:32px 0;color:var(--muted);font-size:13px;">Nessun evento in programma</div>';
+        } else {
+          listEl.innerHTML = upcoming.map(function(ev) { return renderEventCard(ev, false); }).join('');
+        }
+      }
+
+      // Render next event on home
+      var homeEl = document.getElementById('nextEventHome');
+      if (homeEl) {
+        if (upcoming.length > 0) {
+          homeEl.innerHTML = renderEventCard(upcoming[0], true);
+        } else {
+          homeEl.innerHTML = '<div style="text-align:center;padding:16px 0;color:var(--muted);font-size:12px;">Nessun evento in programma</div>';
+        }
+      }
+
+      // Cache in localStorage for offline
+      try { localStorage.setItem('ds_events', JSON.stringify(events)); } catch(e) {}
+    })
+    .catch(function() {
+      showEventsError();
+    });
+}
+
+function showEventsError() {
+  // Try to load cached events
+  try {
+    var cached = localStorage.getItem('ds_events');
+    if (cached) {
+      var events = JSON.parse(cached);
+      var now = new Date();
+      var upcoming = events.filter(function(e) {
+        return new Date(e.dtstart) >= new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      });
+      var listEl = document.getElementById('eventiList');
+      if (listEl && upcoming.length > 0) {
+        listEl.innerHTML = upcoming.map(function(ev) { return renderEventCard(ev, false); }).join('');
+      }
+      var homeEl = document.getElementById('nextEventHome');
+      if (homeEl && upcoming.length > 0) {
+        homeEl.innerHTML = renderEventCard(upcoming[0], true);
+      }
+      return;
+    }
+  } catch(e) {}
+  var listEl = document.getElementById('eventiList');
+  if (listEl) {
+    listEl.innerHTML = '<div style="text-align:center;padding:32px 0;color:var(--muted);font-size:13px;">Impossibile caricare gli eventi</div>';
+  }
+}
+
+loadCalendarEvents();
+</script>
+</body>
+</html>
